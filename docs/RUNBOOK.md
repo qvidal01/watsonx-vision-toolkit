@@ -1,117 +1,117 @@
 ---
 runbook: true
 repo: watsonx-vision-toolkit
-status: active
+status: paused
 type: tool
-updated: 2026-07-16
+updated: 2026-12-01
 health: unknown
-deploy: GitHub Pages documentation site configured by mkdocs.yml and .github/workflows/docs.yml
-next: review recent Ollama max token and provider import fixes
+deploy: GitHub Pages documentation via .github/workflows/docs.yml
+next: resolve existing type issues and remove the non-blocking mypy allowance from CI
+owner: aiqso
+verdict: keep
 ---
 
 # watsonx-vision-toolkit — Runbook
 
 ## Purpose
 
-Reusable Python toolkit for vision-based document analysis using IBM Watsonx AI or Ollama. The README lists document classification, information extraction, fraud detection, cross-validation, and decision engines. It was extracted from the IBM Watsonx Loan Preprocessing Agents project.
+Reusable Python toolkit for vision-based document analysis with IBM Watsonx AI or Ollama.
+It covers classification, extraction, authenticity and fraud checks, cross-document
+validation, and decision engines. The README says it came from the IBM Watsonx Loan Preprocessing Agents project.
 
 ## Stack
 
-- Python package requiring Python 3.9 or higher.
-- Build backend: Hatchling.
-- Optional providers: IBM Watsonx AI via `langchain-ibm` and `ibm-watson-machine-learning`; Ollama via `langchain-ollama`.
+- Python 3.9+ package, version `0.2.1` in `pyproject.toml`, built with Hatchling.
+- Optional IBM Watsonx dependencies: `langchain-ibm` and `ibm-watson-machine-learning`.
+- Optional Ollama dependency: `langchain-ollama`; CLI dependency: Click.
 - CLI entry point: `watsonx-vision`.
-- Dev tools: `pytest`, `pytest-cov`, `pytest-asyncio`, `ruff`, `mypy`, `black`.
-- Docs: MkDocs Material with mkdocstrings and pymdown extensions.
-- CI: GitHub Actions tests Python 3.9 through 3.13, lint, format check, and typecheck.
+- Tests and checks: pytest, pytest-cov, pytest-asyncio, Ruff, mypy, and Black.
+- Documentation: MkDocs Material, mkdocstrings, and pymdown extensions.
+- GitHub Actions tests Python 3.9–3.13 and runs Ruff; mypy uses `|| true`, so it does not fail CI.
 
 ## Where it runs
 
-The toolkit runs wherever the Python package is installed. Provider endpoints are configured by environment or code:
-
-- IBM Watsonx AI: URL and project ID are configured by the user.
-- Ollama: docs show local Ollama at `http://localhost:11434`.
-- Documentation is configured for GitHub Pages at `https://qvidal01.github.io/watsonx-vision-toolkit/`.
-- Application hosting beyond package and docs hosting: unknown.
+The library runs wherever its Python package and selected provider dependencies are
+installed. Docs show Ollama at `http://localhost:11434` and IBM Watsonx at a user-configured
+URL and project ID. MkDocs is configured for `https://qvidal01.github.io/watsonx-vision-toolkit/`
+with GitHub Pages deployment; current provider and documentation availability is unknown.
 
 ## Run / deploy
 
 ```bash
-# Install from PyPI
-pip install watsonx-vision-toolkit
-pip install "watsonx-vision-toolkit[watsonx]"
-pip install "watsonx-vision-toolkit[ollama]"
-pip install "watsonx-vision-toolkit[all]"
-```
-
-```bash
-# Install from source
+# Install from source with providers and development tools
 git clone https://github.com/qvidal01/watsonx-vision-toolkit.git
 cd watsonx-vision-toolkit
-pip install -e ".[all,dev]"
+python3 -m pip install -e ".[all,dev]"
 ```
 
 ```bash
-# Configure providers
-export WATSONX_APIKEY="your-api-key"
-export WATSONX_URL="https://us-south.ml.cloud.ibm.com"
-export WATSONX_PROJECT_ID="your-project-id"
-export OLLAMA_URL="http://localhost:11434"
+# Or install the published package with all optional features
+python3 -m pip install "watsonx-vision-toolkit[all]"
 ```
 
 ```bash
-# Run CLI examples
-watsonx-vision --help
-watsonx-vision classify passport.png
-watsonx-vision extract passport.jpg --output json
-watsonx-vision validate license.png
-watsonx-vision fraud doc1.png doc2.jpg
+# Configure and check a local Ollama setup
+export VISION_PROVIDER=ollama
+export OLLAMA_URL=http://localhost:11434
+export VISION_MODEL_ID=llava:latest
+watsonx-vision config --validate
+watsonx-vision classify document.png
 ```
 
 ```bash
-# Run checks
-pytest
-pytest --cov=watsonx_vision --cov-report=html
+# Run repository checks
+pytest tests/ -v --cov=watsonx_vision --cov-report=term-missing
 ruff check watsonx_vision/ tests/
 ruff format --check watsonx_vision/ tests/
 mypy watsonx_vision/ --ignore-missing-imports --no-error-summary
 ```
 
 ```bash
-# Build docs
-pip install "watsonx-vision-toolkit[docs]"
+# Build documentation locally
+python3 -m pip install "watsonx-vision-toolkit[docs]"
 mkdocs build --strict
 ```
 
-Docs deploy is handled by `.github/workflows/docs.yml` on pushes to `main` that touch docs or `mkdocs.yml`, and by manual `workflow_dispatch`, using GitHub Pages.
+Documentation deployment is configured to run on `main` pushes that change docs or
+MkDocs configuration, and on manual dispatch. Actual deployment status is unknown.
 
 ## Health & recovery
 
-Health status is unknown. CI checks include tests with coverage, ruff linting, ruff format check, and mypy. Documentation build health is checked with `mkdocs build --strict`.
+Health is unknown; this runbook records repository configuration rather than live
+service or CI state. For a clean local recovery, reinstall the development environment,
+then run the same checks used by CI and validate provider configuration before analyzing
+a document:
 
 ```bash
-# Known recovery steps from docs and config
-pip install -e ".[all,dev]"
+python3 -m pip install -e ".[all,dev]"
 pytest tests/ -v --cov=watsonx_vision --cov-report=term-missing
 ruff check watsonx_vision/ tests/
 ruff format --check watsonx_vision/ tests/
-mkdocs build --strict
+mypy watsonx_vision/ --ignore-missing-imports --no-error-summary
+watsonx-vision config --validate
 ```
 
-```bash
-# Provider-specific checks
-watsonx-vision config
-watsonx-vision classify doc.png --provider ollama --url http://localhost:11434
-```
+Provider import failures are documented as requiring the matching `ollama` or
+`watsonx` extra. A missing CLI requires the `cli` extra.
 
 ## Current status
 
-Active. The latest commit in the repo is from 2026-07-14, within 30 days of this runbook date. The most recent work fixes Ollama `num_predict` handling from `config.max_tokens`, exports `LLMProvider`, ungates `langchain_core` imports from the Watsonx-only extra, and adds CodeRabbit, Claude workflow, and docs deployment changes. The changelog documents 0.2.0 with CLI, caching, environment config, async support, retry logic, exceptions, logging, examples, CI/CD, and docs.
+Paused by the required recency rule: the newest commit is 2026-10-28, 34 days before
+this update. The latest commits removed an internal LAN IP from `CLAUDE.md`, restricted
+Claude workflow triggers to owners and collaborators, and captured local WIP. The most
+recent product changes in July fixed Ollama `max_tokens` handling, exported
+`LLMProvider`, and corrected provider import gating. `pyproject.toml` reports version
+0.2.1 while the changelog's latest entry is 0.2.0. The clearest documented follow-up is
+to resolve existing type issues so mypy can become a blocking CI gate.
+
+Verdict reason: keep the distinct reusable toolkit; it received recent maintenance and has documented package, CLI, CI, and documentation workflows despite its paused cadence.
 
 ## Links
 
 - Repository: `https://github.com/qvidal01/watsonx-vision-toolkit`
-- Documentation: `https://qvidal01.github.io/watsonx-vision-toolkit/`
-- PyPI: `https://pypi.org/project/watsonx-vision-toolkit/`
+- Documentation (configured): `https://qvidal01.github.io/watsonx-vision-toolkit/`
+- PyPI project (declared): `https://pypi.org/project/watsonx-vision-toolkit/`
 - Issues: `https://github.com/qvidal01/watsonx-vision-toolkit/issues`
-- Source project named by README: IBM Watsonx Loan Preprocessing Agents project
+- Source project named by the README: IBM Watsonx Loan Preprocessing Agents
+- Odoo project: not named in `CLAUDE.md` or `docs/`
