@@ -21,13 +21,13 @@ validation, and decision engines. The README says it came from the IBM Watsonx L
 
 ## Stack
 
-- Python 3.9+ package, version `0.2.1` in `pyproject.toml`, built with Hatchling.
+- Python 3.10+ package, version `0.2.1` in `pyproject.toml`, built with Hatchling.
 - Optional IBM Watsonx dependencies: `langchain-ibm` and `ibm-watson-machine-learning`.
 - Optional Ollama dependency: `langchain-ollama`; CLI dependency: Click.
 - CLI entry point: `watsonx-vision`.
 - Tests and checks: pytest, pytest-cov, pytest-asyncio, Ruff, mypy, and Black.
 - Documentation: MkDocs Material, mkdocstrings, and pymdown extensions.
-- GitHub Actions tests Python 3.9–3.13 and runs Ruff; mypy uses `|| true`, so it does not fail CI.
+- GitHub Actions tests Python 3.10–3.13 and runs Ruff; mypy uses `|| true`, so it does not fail CI.
 
 ## Where it runs
 
